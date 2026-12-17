@@ -26,12 +26,12 @@
         "access": "public"
     },
     "exports": {
-        ".": "./index.js"
+        ".": "./main.js"
     },
     "repository": {
         "type": "git",
         "url": "git+https://github.com/vanillaspa/main-function.git"
     },
     "type": "module",
-    "version": "0.0.1"
+    "version": "0.0.2"
 }
