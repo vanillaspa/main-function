@@ -1,0 +1,37 @@
+{
+    "author": "Robert Meissner <rome@live.com>",
+    "bugs": {
+        "url": "https://github.com/vanillaspa/main-function/issues"
+    },
+    "description": "A tiny function of main.",
+    "dependencies": {
+        "@sqlite.org/sqlite-wasm": "latest"
+    },
+    "homepage": "https://github.com/vanillaspa/main-function#readme",
+    "keywords": [
+        "BroadcastChannel",
+        "Database",
+        "EventBus",
+        "JavaScript",
+        "OPFS",
+        "SPA",
+        "SQLite",
+        "Vanilla",
+        "WebAssembly"
+    ],
+    "license": "Unlicense",
+    "main": "main.js",
+    "name": "@vanillaspa/main-function",
+    "publishConfig": {
+        "access": "public"
+    },
+    "exports": {
+        ".": "./index.js"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/vanillaspa/main-function.git"
+    },
+    "type": "module",
+    "version": "0.0.1"
+}
