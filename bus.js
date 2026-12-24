@@ -1,14 +1,14 @@
-// import * as Workers from './workers.js';
+import { getHandler } from './map.js';
 
 export function dispatch(message) {
     if (message.data) {
-        runMain(message.data);
+        handle(message.data);
     } else {
-        runMain(message);
+        handle(message);
     }
 }
 
-function runMain(message) {
-    let json = JSON.parse(message);
-    console.log(json);
+function handle(event) {
+    const { type } = event;
+    getHandler(type)(event);
 }
