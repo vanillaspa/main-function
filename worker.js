@@ -18,14 +18,16 @@ async function init() {
 const dbReady = init();
 const sqliteAPI = new Map();
 
-sqliteAPI.set('sqlite:get', async function (db, data) {
+sqliteAPI.set('sqlite:get', async function (data) {
     const db = await dbReady;
-    console.log(`Executing ${JSON.stringify(data)} on`);
-    console.log({ db });
-
+    console.log(`Executing ${JSON.stringify(data)} on`, db);
 });
 
 self.onmessage = async function onMessage({ data }) {
-    sqliteAPI.get(data.type)(data);
+    const handler = sqliteAPI.get(data?.type);
+    if (!handler) {
+        console.warn('Unknown message type: ', data);
+        return;
+    }
+    handler(data);
 }
-
