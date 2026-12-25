@@ -3,24 +3,29 @@ import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 const FILE_NAME = '/engine.sqlite3';
 const SQLITE_MAGIC = 'SQLite format 3\0';
 
-let sqlite3 = sqlite3InitModule();
+/** Open/create `/engine.sqlite3` - OPFS if available, otherwise in-memory. */
+async function init() {
+    const sqlite3 = sqlite3InitModule();
 
-let db = null;
-
-self.onmessage = function onMessage({ data }) {
-    console.log(`Worker received: ${data}`);
-    const { type } = data;
-    getHandler(type)(data);
+    if (sqlite3.capi.sqlite3_vfs_find('opfs')) {
+        console.log(`OPFS is available, created persisted database at ${FILE_NAME}`);
+        return new sqlite3.oo1.OpfsDb(FILE_NAME);
+    }
+    console.log(`OPFS is not available, created in-memory database ${FILE_NAME}`);
+    return new sqlite3.oo1.DB(FILE_NAME, 'ct');
 }
 
-/** Open/create `/engine.sqlite3` - OPFS if available, otherwise in-memory. */
-(async function init() {
-    if (sqlite3.capi.sqlite3_vfs_find('opfs')) {
-        db = new sqlite3.oo1.OpfsDb(FILE_NAME);
-        console.log(`OPFS is available, created persisted database at ${FILE_NAME}`);
-        return;
-    }
-    db = new sqlite3.oo1.DB(FILE_NAME, 'ct');
-    console.log(`OPFS is not available, created in-memory database ${FILE_NAME}`);
-    return;
-})()
+const dbReady = init();
+const sqliteAPI = new Map();
+
+sqliteAPI.set('sqlite:get', async function (db, data) {
+    const db = await dbReady;
+    console.log(`Executing ${JSON.stringify(data)} on`);
+    console.log({ db });
+
+});
+
+self.onmessage = async function onMessage({ data }) {
+    sqliteAPI.get(data.type)(data);
+}
+
