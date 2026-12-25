@@ -1,4 +1,4 @@
-import sqlite3InitModule from '@sqlite.org/sqlite-wasm";
+import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 const FILE_NAME = '/engine.sqlite3';
 const SQLITE_MAGIC = 'SQLite format 3\0';
