@@ -9,14 +9,28 @@
  * @module main-function
  */
 const allRoutes = new BroadcastChannel('all-roads-lead-to-rome');
-let dispatch = null;
-navigator.locks.request('main-lock', async function onLockGranted() { 
-    const bus = await import('./bus.js'); // <-- Look here
-    dispatch = bus.dispatch;
-    allRoutes.addEventListener('message', fire); 
+const workerUrl = new URL('./worker.js', import.meta.url);
+let isMain = false;
+let worker = null;
+
+navigator.locks.request('main-lock', async function onLockGranted() {
+    isMain = true;
+    if (worker) {
+        throw new Error('Worker already exists');
+    }
+    worker = new Worker(workerUrl, { type: 'module' });
+    worker.addEventListener('message', function onWorkerMessage({ data }) {
+        console.log(`Main tab received: ${data}`);
+    });
+
+    allRoutes.addEventListener('message', function onMessage({ data }) {
+        console.log(`BroadcastChannel received: ${data}`);
+        if (!isMain || !worker) return;
+        worker.postMessage(data); // pass the message to the worker
+    });
     return new Promise(() => { });
 });
 
-export function fire(e) {
-    dispatch ? dispatch(e) : allRoutes.postMessage(e);
+export function fire(data) {
+    isMain && worker ? worker.postMessage(data) : allRoutes.postMessage(data);
 }
