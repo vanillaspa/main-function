@@ -5,7 +5,7 @@ const SQLITE_MAGIC = 'SQLite format 3\0';
 
 /** Open/create `/engine.sqlite3` - OPFS if available, otherwise in-memory. */
 async function init() {
-    const sqlite3 = sqlite3InitModule();
+    const sqlite3 = await sqlite3InitModule();
 
     if (sqlite3.capi.sqlite3_vfs_find('opfs')) {
         console.log(`OPFS is available, created persisted database at ${FILE_NAME}`);
